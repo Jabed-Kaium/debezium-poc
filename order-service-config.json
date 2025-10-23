@@ -1,0 +1,36 @@
+{
+  "name": "order-service-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+    "plugin.name": "pgoutput",
+
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "postgres",
+    "database.password": "postgres",
+    "database.dbname": "orderdb",
+    "database.server.name": "order",
+    "schema.include.list": "public",
+    "table.include.list": "public\\.orders,public\\.event_outbox.*",
+
+    "tombstones.on.delete": "false",
+    "decimal.handling.mode": "string",
+    "time.precision.mode": "connect",
+
+    "slot.name": "orders_outbox_slot",
+    "publication.name": "order_service_pub",
+
+    "topic.prefix": "debezium",
+
+    "transforms": "route",
+    "transforms.route.type": "org.apache.kafka.connect.transforms.RegexRouter",
+    "transforms.route.regex": "debezium\\.public\\.event_outbox.*",
+    "transforms.route.replacement": "debezium.public.event_outbox",
+
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false"
+  }
+}
